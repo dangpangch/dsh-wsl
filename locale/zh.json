@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "WSL 工作区",
-    "description": "在 DSH 现有的远端工作区流程中把 WSL2 发行版注册为执行主机。选择“WSL · 发行版”主机和 Linux 目录后，文件与命令工具在 WSL 内运行，会话和模型凭据仍留在 Windows。WSL 中必须已有兼容的 Node.js。此插件不增加独立面板，也不替换本地工具或更改沙箱策略。"
+    "description": "在 DSH 的远端工作区流程中把 WSL2 发行版注册为执行主机。请先启用 DSH 自带的 @deepseek-ai/dsh-client-ui-exec-host bundle，它提供执行主机服务和“添加其他机器上的文件夹”入口。选择“WSL · 发行版”主机和 Linux 目录后，文件与命令工具在 WSL 内运行，会话和模型凭据仍留在 Windows。WSL 中必须已有兼容的 Node.js。此插件不增加独立面板，也不替换本地工具或更改沙箱策略。"
   }
 }
-

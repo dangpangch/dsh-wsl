@@ -40,6 +40,7 @@ test('the icon is a small self-contained SVG and packaged documentation exists',
   assert.doesNotMatch(icon, /<(?:script|style|image|foreignObject|text)\b/u)
   const readme = await read('README.md')
   assert.ok(readme.length > 1000)
+  assert.match(readme, /@deepseek-ai\/dsh-client-ui-exec-host/u)
   assert.match(readme, /\.dsh_desktop_wsl\/exec-host\/<sha256>\//u)
   assert.doesNotMatch(readme, /放进 WSL 的 `~\/\.cache\/dsh\/exec-host\/wsl/u)
   assert.ok((await read('docs/adr/0001-reuse-dsh-exec-host.md')).length > 500)

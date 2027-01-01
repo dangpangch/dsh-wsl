@@ -16,6 +16,7 @@
 ## 前置条件
 
 - Windows 上的 DSH Desktop `0.4.0-rc.2`。执行主机接口仍属 DSH 的实验能力，因此本插件精确限定该版本；DSH 升级后需要重新验证并发布匹配版本。
+- 已启用 DSH 自带的远端工作区 bundle `@deepseek-ai/dsh-client-ui-exec-host`。它提供本插件依赖的 `execHosts` 服务和“添加其他机器上的文件夹”入口。该实验 bundle 在发行配置中默认关闭，且没有独立的 Plugins 卡片，必须按官方说明把它加入 Desktop profile 的 `dsh.profile.bundles`，并排在本插件之前。未启用时本插件会停在“等待依赖：execHosts”。
 - 一个 WSL2 发行版，且默认用户可使用 `bash`；WSL1 不注册。
 - 发行版默认用户的**登录环境 PATH** 中有 Linux 版 Node.js，版本满足 DSH 守护进程要求：`^24.22.3 || >=26.13.1`。已在 WSL 中验证官方 Node.js `24.22.3` 和 `26.13.1`。
 - 可选：`ripgrep >= 14.0.0`。没有时守护进程如实报告缺少搜索工具，文件与命令能力仍可用。首版不下载或安装 Node.js、ripgrep。
@@ -30,7 +31,23 @@ wsl.exe -d debian -- bash -lc 'type -P node; node --version; type -P rg; rg --ve
 
 ## 安装与启用
 
-在 DSH Desktop 的 **Plugins** 页面使用本地添加插件入口，选择本目录或由本目录打包出的插件包。启用后不需要额外面板：
+Desktop profile 的 bundle 顺序应包含以下两项，`@deepseek-ai/dsh-client-ui-exec-host` 是随 DSH 提供的包，不需要下载：
+
+```json
+"dsh": {
+  "profile": {
+    "bundles": [
+      "@deepseek-ai/dsh-base",
+      "@deepseek-ai/dsh-web-app",
+      "@deepseek-ai/dsh-desktop-host",
+      "@deepseek-ai/dsh-client-ui-exec-host",
+      "dsh-desktop-wsl"
+    ]
+  }
+}
+```
+
+然后在 DSH Desktop 的 **Plugins** 页面使用本地添加插件入口，选择本目录或由本目录打包出的插件包并启用。启用后不需要额外面板：
 
 1. 打开 DSH 现有的“添加远端工作区”流程。可选择的执行主机中会出现 `WSL · <发行版名>`。
 2. 选择主机，等待 DSH 打开它的执行主机连接并浏览 Linux 目录。
@@ -69,7 +86,7 @@ npm run test:integration
 
 该命令需要从已设置 `DSH_NODE_EXECUTABLE` 和 `DSH_INSTALL_DIR` 的 DSH 环境中运行。它默认使用 `debian` 发行版，可用 `DSH_WSL_TEST_DISTRO` 指定。测试只创建并删除自己位于 Linux `/tmp` 的临时目录，不修改 Windows 工作区。
 
-本次开发在真实 Debian WSL2 上分别用官方 Node.js `24.22.3` 和 `26.13.1` 跑通了集成测试；实现时发现并处理了上述 V8 序列化版本差异。验证使用了 DSH 的真实 Host 服务和 Electron 运行时，但没有在桌面 Plugins 页面实际添加本 bundle，因此安装后的图标、详情页与界面呈现仍需在目标桌面手动确认。
+本次开发在真实 Debian WSL2 上分别用官方 Node.js `24.22.3` 和 `26.13.1` 跑通了集成测试；实现时发现并处理了上述 V8 序列化版本差异。插件也已在 DSH Desktop `0.4.0-rc.2` 中通过 Plugins 页面安装并启用，桌面端显示“运行中”；在“添加其他机器上的文件夹”中实际列出了 `WSL · debian` 与 `WSL · fedora`。`fedora` 当时没有可用的 Node.js，因此会出现在主机列表中，但连接时会按前面的前置条件报告 Node.js 缺失。
 
 ## 已知边界
 
