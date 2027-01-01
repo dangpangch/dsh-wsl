@@ -6,6 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "files": [
@@ -23,8 +25,8 @@
   },
   "scripts": {
     "test": "node --test",
-    "test:unit": "node --test test/unit",
-    "test:integration": "node --test test/integration"
+    "test:unit": "node --test test/unit/*.test.js",
+    "test:integration": "node scripts/run-integration.mjs"
   },
   "dependencies": {
     "@deepseek-ai/dsh-exec-host": "0.4.0-rc.2",

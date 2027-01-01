@@ -229,3 +229,22 @@ test('close ends stdin, gives the daemon a grace period, then kills only its own
   assert.match(outcome.message, /terminated by SIGTERM/u)
   assert.equal(spawn.child().killed, true)
 })
+
+test('cancelling while wsl.exe is still starting rejects without an unhandled child event', async () => {
+  const abort = new AbortController()
+  const child = new FakeChild()
+  const transport = createWslTransport('debian', transportOptions(fakeRun().run, {
+    spawn() {
+      setImmediate(() => abort.abort())
+      return child
+    },
+  }))
+  await assert.rejects(
+    transport.open({
+      signal: abort.signal,
+      progress: { stage() {}, log() {} },
+    }),
+    /was cancelled/u,
+  )
+  assert.equal(child.killed, true)
+})

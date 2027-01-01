@@ -326,12 +326,12 @@ export function createWslTransport(distro, options = {}) {
         ...(rgPath === undefined ? [] : ['--ripgrep', rgPath]),
       ]
       progress.log('info', `Starting the execution daemon in WSL distribution "${distro}" over stdio`)
-      return openChannel({ executable, args, distro, spawnImpl, signal, progress, closeGraceMs, logger })
+      return openChannel({ executable, args, distro, spawnImpl, signal, closeGraceMs, logger })
     },
   }
 }
 
-function openChannel({ executable, args, distro, spawnImpl, signal, progress, closeGraceMs, logger }) {
+function openChannel({ executable, args, distro, spawnImpl, signal, closeGraceMs, logger }) {
   return new Promise((resolve, reject) => {
     let child
     try {
@@ -351,6 +351,7 @@ function openChannel({ executable, args, distro, spawnImpl, signal, progress, cl
     }
 
     let opened = false
+    let openingCancelled = false
     let exited = false
     let closeRequested = false
     let forcedKill
@@ -365,8 +366,9 @@ function openChannel({ executable, args, distro, spawnImpl, signal, progress, cl
     }
     const abortBeforeOpen = () => {
       if (opened) return
-      try { child.kill() } catch { /* already gone */ }
+      openingCancelled = true
       reject(new WslExecHostError('EXEC_HOST_WSL_CHANNEL_FAILED', `Opening the WSL execution channel for "${distro}" was cancelled.`))
+      try { child.kill() } catch { /* already gone */ }
     }
 
     signal?.addEventListener('abort', abortBeforeOpen, { once: true })
@@ -375,6 +377,10 @@ function openChannel({ executable, args, distro, spawnImpl, signal, progress, cl
       return
     }
     child.once('spawn', () => {
+      if (openingCancelled) {
+        try { child.kill() } catch { /* already gone */ }
+        return
+      }
       opened = true
       signal?.removeEventListener('abort', abortBeforeOpen)
       resolve({

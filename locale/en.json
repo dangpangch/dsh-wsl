@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "WSL workspaces",
+    "description": "Registers WSL2 distributions as execution hosts in DSH's existing remote-workspace flow. Choose a WSL · distribution host and a Linux folder; file and command tools then run in WSL, while sessions and model credentials remain in Windows. A compatible Node.js must already be available in WSL. This plugin adds no separate panel and leaves local tools and sandbox policy unchanged."
+  }
+}
+
