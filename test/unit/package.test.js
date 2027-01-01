@@ -5,13 +5,15 @@ import test from 'node:test'
 const root = new URL('../../', import.meta.url)
 const read = path => readFile(new URL(path, root), 'utf8')
 
-test('the package is an installable DSH Host bundle with pinned daemon compatibility', async () => {
+test('the package is a Host bundle with a compatible DSH range and a pinned daemon artifact', async () => {
   const pkg = JSON.parse(await read('package.json'))
   assert.equal(pkg.type, 'module')
-  assert.equal(pkg.engines.dsh, '0.4.0-rc.2')
+  assert.equal(pkg.engines.dsh, '^0.4.0-rc.2')
   assert.equal(pkg.dependencies['@deepseek-ai/dsh-exec-host'], '0.4.0-rc.2')
   assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
   assert.equal(pkg.exports['.'], './src/index.js')
+  assert.equal(pkg.exports['./titles'], './src/titles.js')
+  assert.equal(pkg.exports['./bash'], './src/bash.js')
   assert.equal(pkg.exports['./icon'], './icon.svg')
   assert.equal(pkg.exports['./locale/*.json'], './locale/*.json')
   for (const required of ['src', 'cordis.patch.yml', 'locale', 'icon.svg', 'README.md', 'LICENSE', 'docs']) {
@@ -20,9 +22,9 @@ test('the package is an installable DSH Host bundle with pinned daemon compatibi
   assert.equal(pkg.scripts['test:integration'], 'node scripts/run-integration.mjs')
   assert.match(await read('cordis.patch.yml'), /name: dsh-desktop-wsl/u)
   const patch = await read('cordis.patch.yml')
-  assert.match(patch, /id: preset-wsl/u)
-  assert.match(patch, /id: tool-bash[\s\S]*?name: '@deepseek-ai\/dsh-tool-bash'/u)
-  assert.doesNotMatch(patch, /id: tool-pwsh/u)
+  assert.match(patch, /id: dsh-desktop-wsl-workspace-titles[\s\S]*?name: dsh-desktop-wsl\/titles/u)
+  assert.match(patch, /id: dsh-desktop-wsl-agent-shells[\s\S]*?name: dsh-desktop-wsl\/bash/u)
+  assert.doesNotMatch(patch, /preset-wsl|tool-bash|tool-pwsh|dsh-agent-preset/u)
 })
 
 test('both installed locales describe the capability and limitations without a missing detail page', async () => {
@@ -45,8 +47,9 @@ test('the icon is a small self-contained SVG and packaged documentation exists',
   const readme = await read('README.md')
   assert.ok(readme.length > 1000)
   assert.match(readme, /@deepseek-ai\/dsh-client-ui-exec-host/u)
-  assert.match(readme, /切换为 \*\*WSL\*\*/u)
+  assert.match(readme, /WSL\/<工作区名>/u)
+  assert.match(readme, /Linux Bash/u)
   assert.match(readme, /\.dsh_desktop_wsl\/exec-host\/<sha256>\//u)
-  assert.doesNotMatch(readme, /放进 WSL 的 `~\/\.cache\/dsh\/exec-host\/wsl/u)
+  assert.doesNotMatch(readme, /切换为 \*\*WSL\*\*|WSL Agent 预设|^.*WSL 预设.*$/mu)
   assert.ok((await read('docs/adr/0001-reuse-dsh-exec-host.md')).length > 500)
 })

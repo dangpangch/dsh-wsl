@@ -2,7 +2,11 @@
  * Pure WSL discovery and identity helpers. No process or file access lives here.
  */
 
-const HANDLE_PREFIX = 'dsh-desktop-wsl:'
+/** Prefix shared by the opaque handles this plugin registers with `execHosts`. */
+export const WSL_HOST_HANDLE_PREFIX = 'dsh-desktop-wsl:'
+
+/** Prefix applied to the display titles of workspaces backed by WSL. */
+export const WSL_WORKSPACE_TITLE_PREFIX = 'WSL/'
 
 /** Directory in the WSL user's home reserved for everything this plugin writes there. */
 export const WSL_PLUGIN_DIRECTORY = '.dsh_desktop_wsl'
@@ -86,7 +90,7 @@ export function handleForDistro(distro) {
   if (typeof distro !== 'string' || distro === '' || /[\0\r\n]/u.test(distro)) {
     throw new TypeError('WSL distribution name must be a non-empty single-line string')
   }
-  return `${HANDLE_PREFIX}${Buffer.from(distro, 'utf8').toString('base64url')}`
+  return `${WSL_HOST_HANDLE_PREFIX}${Buffer.from(distro, 'utf8').toString('base64url')}`
 }
 
 /**
@@ -97,4 +101,24 @@ export function handleForDistro(distro) {
  */
 export function displayNameForDistro(distro) {
   return `WSL · ${distro}`
+}
+
+/**
+ * Whether a host handle was issued by this plugin.
+ *
+ * @param {unknown} handle
+ * @returns {boolean}
+ */
+export function isWslHostHandle(handle) {
+  return typeof handle === 'string' && handle.startsWith(WSL_HOST_HANDLE_PREFIX)
+}
+
+/**
+ * Display title for a workspace whose backing directory lives in WSL.
+ *
+ * @param {string} directory remote directory name recorded by DSH
+ * @returns {string}
+ */
+export function wslWorkspaceTitle(directory) {
+  return `${WSL_WORKSPACE_TITLE_PREFIX}${directory}`
 }

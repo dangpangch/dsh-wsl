@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "WSL 工作区",
-    "description": "在 DSH 的远端工作区流程中把 WSL2 发行版注册为执行主机。请先启用 DSH 自带的 @deepseek-ai/dsh-client-ui-exec-host bundle，它提供执行主机服务和“添加其他机器上的文件夹”入口。选择“WSL · 发行版”主机和 Linux 目录后，用本插件提供的 WSL Agent 预设新建会话，模型即可通过支持远程主机的 Bash 工具执行命令；文件与命令在 WSL 内运行，会话和模型凭据仍留在 Windows。WSL 中必须已有兼容的 Node.js、bubblewrap 与 ripgrep。此插件不增加独立面板，不改变本地 Windows 的标准预设，也不更改沙箱策略。"
+    "description": "通过 DSH 自带的“添加其他机器上的文件夹”流程，把 WSL2 发行版注册为执行主机。请先启用 DSH 随附的 @deepseek-ai/dsh-client-ui-exec-host bundle。工作区保存在 DSH Desktop 原生侧栏，显示标题会变为 WSL/<工作区名>。标准、极简、PTC、创造等内置模式保持原样；对 WSL 工作区的会话，插件按 Agent 挂载 DSH 自带的 Linux Bash 工具并隐藏本地专用 pwsh，命令在 WSL 默认用户的 Bash 环境执行。模型、会话和凭据留在 Windows。插件不内嵌页面、不增加侧栏或自定义模式，也不读取 WSL 中已安装 DSH 的会话数据。WSL 需提供兼容的 Node.js、bubblewrap 与 ripgrep。"
   }
 }

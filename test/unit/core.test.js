@@ -4,8 +4,11 @@ import {
   decodeWslOutput,
   displayNameForDistro,
   handleForDistro,
+  isWslHostHandle,
   parseWslDistros,
   parseWslNames,
+  WSL_HOST_HANDLE_PREFIX,
+  wslWorkspaceTitle,
 } from '../../src/core.js'
 
 test('decodes UTF-16LE wsl.exe tables, including byte order marks and nulls', () => {
@@ -59,6 +62,11 @@ test('host handles are stable, opaque and injective across unusual names', () =>
   assert.equal(handleForDistro('My Linux'), handleForDistro('My Linux'))
   assert.ok(handles.every(handle => /^dsh-desktop-wsl:[A-Za-z0-9_-]+$/u.test(handle)))
   assert.equal(displayNameForDistro('My Linux'), 'WSL · My Linux')
+  assert.ok(handles.every(isWslHostHandle))
+  assert.equal(isWslHostHandle('ssh:build'), false)
+  assert.equal(isWslHostHandle(undefined), false)
+  assert.equal(handleForDistro('Debian').startsWith(WSL_HOST_HANDLE_PREFIX), true)
+  assert.equal(wslWorkspaceTitle('app'), 'WSL/app')
 })
 
 test('rejects empty or multi-line host names', () => {
@@ -66,4 +74,3 @@ test('rejects empty or multi-line host names', () => {
   assert.throws(() => handleForDistro('Debian\nother'), /non-empty single-line/u)
   assert.throws(() => handleForDistro('Debian\0'), /non-empty single-line/u)
 })
-

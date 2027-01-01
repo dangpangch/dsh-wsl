@@ -1,4 +1,4 @@
-/** Read and validate the execution-host daemon shipped by the running DSH. */
+/** Read and validate the execution-host daemon bundled with this plugin. */
 
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
@@ -47,8 +47,10 @@ export function parseDaemonArtifact(source) {
 }
 
 /**
- * Resolve and read the daemon artifact from the DSH packages visible to this
- * plugin. The artifact is data only and is never executed on Windows.
+ * Resolve and read the daemon artifact from this plugin's pinned
+ * `@deepseek-ai/dsh-exec-host` dependency. The artifact is data only and is
+ * never executed on Windows. The DSH Desktop version is not part of this
+ * lookup; compatibility with the Host is negotiated by DSH's daemon protocol.
  *
  * @returns {Promise<ReturnType<typeof parseDaemonArtifact>>}
  */
@@ -57,7 +59,6 @@ export async function loadInstalledDaemon() {
     const resolved = import.meta.resolve('@deepseek-ai/dsh-exec-host/daemon.js')
     return parseDaemonArtifact(await readFile(fileURLToPath(resolved), 'utf8'))
   } catch (cause) {
-    throw new Error('Cannot read the execution-host daemon shipped with this DSH installation. Reinstall the matching DSH version.', { cause })
+    throw new Error('Cannot read the execution-host daemon bundled with dsh-desktop-wsl. Reinstall this plugin so its @deepseek-ai/dsh-exec-host dependency is present.', { cause })
   }
 }
-
