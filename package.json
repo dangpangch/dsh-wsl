@@ -5,6 +5,7 @@
   "description": "Use WSL2 workspaces from DSH Desktop through its execution host interface.",
   "type": "module",
   "exports": {
+    ".": "./src/index.js",
     "./package.json": "./package.json"
   },
   "files": [
@@ -17,7 +18,7 @@
     "LICENSE"
   ],
   "engines": {
-    "dsh": "^0.4.0-rc.2",
+    "dsh": "0.4.0-rc.2",
     "node": ">=20"
   },
   "scripts": {
@@ -26,6 +27,12 @@
     "test:integration": "node --test test/integration"
   },
   "dependencies": {
+    "@deepseek-ai/dsh-exec-host": "0.4.0-rc.2",
     "semver": "^7.7.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
   }
 }
