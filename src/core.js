@@ -4,6 +4,9 @@
 
 const HANDLE_PREFIX = 'dsh-desktop-wsl:'
 
+/** Directory in the WSL user's home reserved for everything this plugin writes there. */
+export const WSL_PLUGIN_DIRECTORY = '.dsh_desktop_wsl'
+
 /**
  * Decode the two encodings produced by wsl.exe administration commands.
  * Linux command output is UTF-8; wsl.exe's own table output can be UTF-16LE.
@@ -95,4 +98,3 @@ export function handleForDistro(distro) {
 export function displayNameForDistro(distro) {
   return `WSL · ${distro}`
 }
-

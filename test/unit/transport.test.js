@@ -119,7 +119,7 @@ test('opens stdio to DSH\'s unmodified daemon in WSL and reports stages', async 
   assert.equal(channel.security.kind, 'authenticated-transport')
   assert.equal(spawn.calls.length, 1)
   assert.equal(spawn.calls[0].options.shell, false)
-  const daemonPath = `/home/tester/.cache/dsh/exec-host/wsl/${digest}/daemon.js`
+  const daemonPath = `/home/tester/.dsh_desktop_wsl/exec-host/${digest}/daemon.js`
   assert.deepEqual(spawn.calls[0].args, [
     '-d', 'My Linux', '--cd', '/home/tester', '--exec',
     '/usr/bin/node', daemonPath, 'serve', '--stdio',
@@ -188,8 +188,8 @@ test('bridges a one-step newer Host serialization version with a content-address
   const args = spawn.calls[0].args
   const preload = args.indexOf('--import')
   assert.ok(preload > 0)
-  assert.equal(args[preload + 1], `/home/tester/.cache/dsh/exec-host/wsl/${'a'.repeat(64)}/compat-${digest}.mjs`)
-  assert.deepEqual(args.slice(-3), [`/home/tester/.cache/dsh/exec-host/wsl/${'a'.repeat(64)}/daemon.js`, 'serve', '--stdio'])
+  assert.equal(args[preload + 1], `/home/tester/.dsh_desktop_wsl/exec-host/${'a'.repeat(64)}/compat-${digest}.mjs`)
+  assert.deepEqual(args.slice(-3), [`/home/tester/.dsh_desktop_wsl/exec-host/${'a'.repeat(64)}/daemon.js`, 'serve', '--stdio'])
   channel.close()
   await channel.ended
 })

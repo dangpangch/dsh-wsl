@@ -43,7 +43,7 @@ wsl.exe -d debian -- bash -lc 'type -P node; node --version; type -P rg; rg --ve
 - `src/discovery.js` 只调用 `wsl.exe --list --quiet` 和 `--list --verbose`，支持 UTF-8/UTF-16LE 输出。它不启动发行版；WSL2 过滤与稳定句柄在纯函数中完成。
 - `src/registry.js` 把 WSL2 发行版注册为执行主机，每分钟刷新一次，并在发行版消失或插件卸载时只释放自己持有的注册。
 - `src/transport.js` 实现 DSH 的 `ExecHostTransport.open`。Node 和 ripgrep 路径由 WSL 默认用户的登录 shell 解析，之后通过 `wsl.exe --exec` 直接执行，不把发行版名、路径或脚本拼进命令字符串。
-- 守护进程来自固定版本的 `@deepseek-ai/dsh-exec-host`，文件、进程、沙箱、取消与帧协议全部复用 DSH。插件只负责把守护进程放进 WSL 的 `~/.cache/dsh/exec-host/wsl/<sha256>/`、确认摘要并以 stdio 启动。
+- 守护进程来自固定版本的 `@deepseek-ai/dsh-exec-host`，文件、进程、沙箱、取消与帧协议全部复用 DSH。插件只负责把守护进程放进 WSL 的 `~/.dsh_desktop_wsl/exec-host/<sha256>/`、确认摘要并以 stdio 启动。这是插件在 WSL 中唯一会写入的目录树；兼容预加载模块也放在同一摘要目录中。
 - 不新增监听端口，不传 Windows 模型密钥，不调用 `wsl --terminate` 或 `wsl --shutdown`，不删除工作区文件。关闭通道时先结束标准输入，宽限期后才终止插件自己启动的 `wsl.exe`。
 - 插件没有自己的数据库、设置文件、工作区列表或会话归属记录。DSH 的注册表、会话和占位目录仍是唯一持久来源。
 
@@ -76,5 +76,5 @@ npm run test:integration
 - 仅 Windows + WSL2；不连接 SSH、Docker 或远端 WSL。
 - 只注册发行版默认用户，不支持在同一发行版内选择多个 Linux 用户。
 - 不自动部署 Node.js、ripgrep 或沙箱运行器，也不维护其升级。系统缺少可用沙箱运行器时，DSH 的受限执行策略会按既有语义拒绝，插件不降级为不受约束执行。
-- 插件不管理 WSL 发行版的安装、升级或终止，也不清理他人的缓存。移除本插件不会自动删除 WSL 中 `~/.cache/dsh/exec-host/wsl/` 的启动缓存，可自行删除；下次使用时插件会按内容摘要重新放置。
+- 插件不管理 WSL 发行版的安装、升级或终止，也不清理他人的缓存。移除本插件不会自动删除 WSL 的 `~/.dsh_desktop_wsl/`，可自行删除；下次使用时插件会按内容摘要重新放置。旧版本曾使用的 `~/.cache/dsh/exec-host/wsl/` 已不再写入。
 - 不在本地 provider 与 WSL provider 之间做切换事务，不迁移会话，也不执行 Windows/WSL 数据同步。会话和主机选择遵循当前 DSH 自身的行为。

@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path'
 import test from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { handleForDistro } from '../../src/core.js'
+import { loadInstalledDaemon } from '../../src/daemon-artifact.js'
 
 const live = process.platform === 'win32'
   && process.env.DSH_WSL_INTEGRATION === '1'
@@ -56,6 +57,7 @@ test('the plugin registers a real WSL2 host and runs file and process calls thro
     assert.ok(stages.includes('connect'))
     assert.ok(stages.includes('start'))
 
+    const daemon = await loadInstalledDaemon()
     const remote = ctx.execHosts.define(async (args, host) => {
       const directory = await host.fs.mkdtemp(host.path.join('/tmp', args.prefix))
       try {
@@ -63,6 +65,7 @@ test('the plugin registers a real WSL2 host and runs file and process calls thro
         await host.fs.writeFile(file, args.content, 'utf8')
         const text = await host.fs.readFile(file, 'utf8')
         const command = await host.exec(['/bin/sh', '-c', 'printf "%s" "$(uname -s)"'])
+        const daemonArtifact = await host.fs.stat(host.path.join(host.cwd, args.daemonRelativePath))
         return {
           directory,
           file,
@@ -70,6 +73,7 @@ test('the plugin registers a real WSL2 host and runs file and process calls thro
           platform: host.platform,
           uname: command.stdout,
           exitCode: command.exitCode,
+          daemonInsidePluginDirectory: daemonArtifact.isFile(),
         }
       } finally {
         await host.fs.rm(directory, { recursive: true, force: true })
@@ -84,11 +88,16 @@ test('the plugin registers a real WSL2 host and runs file and process calls thro
       },
     })
     const content = 'written through DSH exec host\n数据\n'
-    const result = await remote(handle, { prefix: 'dsh-wsl-integration-', content }, { signal })
+    const result = await remote(handle, {
+      prefix: 'dsh-wsl-integration-',
+      content,
+      daemonRelativePath: `.dsh_desktop_wsl/exec-host/${daemon.digest}/daemon.js`,
+    }, { signal })
     assert.equal(result.platform, 'linux')
     assert.equal(result.uname, 'Linux')
     assert.equal(result.exitCode, 0)
     assert.equal(result.text, content)
+    assert.equal(result.daemonInsidePluginDirectory, true)
     assert.match(result.directory, /^\/tmp\/dsh-wsl-integration-/u)
     assert.match(result.file, /quote ' 数据\.txt$/u)
 
@@ -100,4 +109,3 @@ test('the plugin registers a real WSL2 host and runs file and process calls thro
     await services.dispose()
   }
 })
-

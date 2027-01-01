@@ -38,7 +38,9 @@ test('the icon is a small self-contained SVG and packaged documentation exists',
   assert.match(icon, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="36" height="36" viewBox="0 0 36 36"/u)
   assert.ok(bytes.size < 256 * 1024)
   assert.doesNotMatch(icon, /<(?:script|style|image|foreignObject|text)\b/u)
-  assert.ok((await read('README.md')).length > 1000)
+  const readme = await read('README.md')
+  assert.ok(readme.length > 1000)
+  assert.match(readme, /\.dsh_desktop_wsl\/exec-host\/<sha256>\//u)
+  assert.doesNotMatch(readme, /放进 WSL 的 `~\/\.cache\/dsh\/exec-host\/wsl/u)
   assert.ok((await read('docs/adr/0001-reuse-dsh-exec-host.md')).length > 500)
 })
-

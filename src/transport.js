@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises'
 import { posix } from 'node:path'
 import v8 from 'node:v8'
 import semver from 'semver'
-import { decodeWslOutput } from './core.js'
+import { decodeWslOutput, WSL_PLUGIN_DIRECTORY } from './core.js'
 import { loadInstalledDaemon } from './daemon-artifact.js'
 import { resolveWslExecutable, runWsl } from './wsl-command.js'
 
@@ -277,7 +277,7 @@ export function createWslTransport(distro, options = {}) {
 
       progress.stage('daemon')
       signal.throwIfAborted()
-      const daemonPath = posix.join(environment.home, '.cache', 'dsh', 'exec-host', 'wsl', bundle.digest, 'daemon.js')
+      const daemonPath = posix.join(environment.home, WSL_PLUGIN_DIRECTORY, 'exec-host', bundle.digest, 'daemon.js')
       let stageSource
       try {
         stageSource = await readStageScript()
