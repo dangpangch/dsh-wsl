@@ -54,7 +54,10 @@ test('the plugin registers a real WSL2 host and runs file and process calls thro
     })
     assert.equal(capabilities.platform, 'linux')
     assert.match(capabilities.home, /^\//u)
+    assert.ok(capabilities.sandbox.runners.includes('bwrap'))
+    assert.equal(capabilities.sandbox.enforcement, 'full')
     assert.ok(stages.includes('connect'))
+    assert.ok(stages.includes('ripgrep'))
     assert.ok(stages.includes('start'))
 
     const daemon = await loadInstalledDaemon()
@@ -65,6 +68,7 @@ test('the plugin registers a real WSL2 host and runs file and process calls thro
         await host.fs.writeFile(file, args.content, 'utf8')
         const text = await host.fs.readFile(file, 'utf8')
         const command = await host.exec(['/bin/sh', '-c', 'printf "%s" "$(uname -s)"'])
+        const nodeOnDaemonPath = await host.exec(['/usr/bin/env', 'bash', '-c', 'command -v node'])
         const daemonArtifact = await host.fs.stat(host.path.join(host.cwd, args.daemonRelativePath))
         return {
           directory,
@@ -73,6 +77,8 @@ test('the plugin registers a real WSL2 host and runs file and process calls thro
           platform: host.platform,
           uname: command.stdout,
           exitCode: command.exitCode,
+          nodeOnDaemonPath: nodeOnDaemonPath.stdout.trim(),
+          nodeProbeExitCode: nodeOnDaemonPath.exitCode,
           daemonInsidePluginDirectory: daemonArtifact.isFile(),
         }
       } finally {
@@ -96,6 +102,8 @@ test('the plugin registers a real WSL2 host and runs file and process calls thro
     assert.equal(result.platform, 'linux')
     assert.equal(result.uname, 'Linux')
     assert.equal(result.exitCode, 0)
+    assert.equal(result.nodeProbeExitCode, 0)
+    assert.match(result.nodeOnDaemonPath, /^\//u)
     assert.equal(result.text, content)
     assert.equal(result.daemonInsidePluginDirectory, true)
     assert.match(result.directory, /^\/tmp\/dsh-wsl-integration-/u)

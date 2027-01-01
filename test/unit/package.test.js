@@ -19,6 +19,10 @@ test('the package is an installable DSH Host bundle with pinned daemon compatibi
   }
   assert.equal(pkg.scripts['test:integration'], 'node scripts/run-integration.mjs')
   assert.match(await read('cordis.patch.yml'), /name: dsh-desktop-wsl/u)
+  const patch = await read('cordis.patch.yml')
+  assert.match(patch, /id: preset-wsl/u)
+  assert.match(patch, /id: tool-bash[\s\S]*?name: '@deepseek-ai\/dsh-tool-bash'/u)
+  assert.doesNotMatch(patch, /id: tool-pwsh/u)
 })
 
 test('both installed locales describe the capability and limitations without a missing detail page', async () => {
@@ -41,6 +45,7 @@ test('the icon is a small self-contained SVG and packaged documentation exists',
   const readme = await read('README.md')
   assert.ok(readme.length > 1000)
   assert.match(readme, /@deepseek-ai\/dsh-client-ui-exec-host/u)
+  assert.match(readme, /切换为 \*\*WSL\*\*/u)
   assert.match(readme, /\.dsh_desktop_wsl\/exec-host\/<sha256>\//u)
   assert.doesNotMatch(readme, /放进 WSL 的 `~\/\.cache\/dsh\/exec-host\/wsl/u)
   assert.ok((await read('docs/adr/0001-reuse-dsh-exec-host.md')).length > 500)

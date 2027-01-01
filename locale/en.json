@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "WSL workspaces",
-    "description": "Registers WSL2 distributions as execution hosts in DSH's remote-workspace flow. Enable DSH's shipped @deepseek-ai/dsh-client-ui-exec-host bundle first, because it provides the execution-host service and the Add a folder on another machine action. Choose a WSL · distribution host and a Linux folder; file and command tools then run in WSL, while sessions and model credentials remain in Windows. A compatible Node.js must already be available in WSL. This plugin adds no separate panel and leaves local tools and sandbox policy unchanged."
+    "description": "Registers WSL2 distributions as execution hosts in DSH's remote-workspace flow. Enable DSH's shipped @deepseek-ai/dsh-client-ui-exec-host bundle first, because it provides the execution-host service and the Add a folder on another machine action. Choose a WSL · distribution host and a Linux folder, then start a new session with this plugin's WSL agent preset so the agent can use the remote-capable Bash tool. File and command tools then run in WSL, while sessions and model credentials remain in Windows. Compatible Node.js, bubblewrap and ripgrep must already be available in WSL. This plugin adds no separate panel, keeps the local Windows preset unchanged, and does not change sandbox policy."
   }
 }

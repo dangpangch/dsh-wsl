@@ -12,7 +12,7 @@ import { resolveWslExecutable, runWsl } from './wsl-command.js'
 
 // Keep lookup results out of command substitution: on some WSL shells that
 // substitution was empty despite `type -P` resolving the executable directly.
-const PROBE_SCRIPT = 'printf "__DSH_WSL_PROBE_BEGIN__\\nNODE="; type -P node 2>/dev/null || true; printf "\\nHOME=%s\\nRG=" "$HOME"; type -P rg 2>/dev/null || true; printf "\\n__DSH_WSL_PROBE_END__"'
+const PROBE_SCRIPT = 'printf "__DSH_WSL_PROBE_BEGIN__\\nNODE="; type -P node 2>/dev/null || true; printf "\\nHOME=%s\\nRG=" "$HOME"; type -P rg 2>/dev/null || true; printf "\\nPATH=%s\\n__DSH_WSL_PROBE_END__" "$PATH"'
 const PROBE_BEGIN = '__DSH_WSL_PROBE_BEGIN__'
 const PROBE_END = '__DSH_WSL_PROBE_END__'
 const MIN_RIPGREP = '14.0.0'
@@ -103,7 +103,7 @@ function describe(result) {
  * surround the markers, so only the marked block is interpreted.
  *
  * @param {Uint8Array} bytes
- * @returns {{ nodePath: string, home: string, rgPath?: string }}
+ * @returns {{ nodePath: string, home: string, loginPath: string, rgPath?: string }}
  */
 export function parseProbeOutput(bytes) {
   // The probe is produced by a Linux command and is UTF-8. The UTF-16LE
@@ -122,15 +122,20 @@ export function parseProbeOutput(bytes) {
   const nodePath = fields.get('NODE') ?? ''
   const home = fields.get('HOME') ?? ''
   const rgPath = fields.get('RG') ?? ''
+  const loginPath = fields.get('PATH') ?? ''
   if (nodePath !== '' && (!posix.isAbsolute(nodePath) || /[\0\r\n]/u.test(nodePath))) {
     throw new WslExecHostError('EXEC_HOST_WSL_PROBE_FAILED', 'The WSL login environment returned an invalid NODE value.')
   }
   if (!posix.isAbsolute(home) || /[\0\r\n]/u.test(home)) {
     throw new WslExecHostError('EXEC_HOST_WSL_PROBE_FAILED', 'The WSL login environment returned an invalid HOME value.')
   }
+  if (loginPath === '' || /[\0\r\n]/u.test(loginPath)) {
+    throw new WslExecHostError('EXEC_HOST_WSL_PROBE_FAILED', 'The WSL login environment returned an invalid PATH value.')
+  }
   return {
     nodePath,
     home,
+    loginPath,
     ...(rgPath === '' || !posix.isAbsolute(rgPath) || /[\0\r\n]/u.test(rgPath) ? {} : { rgPath }),
   }
 }
@@ -320,6 +325,7 @@ export function createWslTransport(distro, options = {}) {
       progress.stage('start')
       const args = [
         '-d', distro, '--cd', environment.home, '--exec',
+        '/usr/bin/env', `PATH=${environment.loginPath}`,
         environment.nodePath,
         ...(compatibilityPath === undefined ? [] : ['--import', compatibilityPath]),
         daemonPath, 'serve', '--stdio',

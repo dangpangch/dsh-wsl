@@ -19,8 +19,8 @@ function result(stdout = '', stderr = '', exitCode = 0) {
   return { stdout: Buffer.from(stdout), stderr: Buffer.from(stderr), exitCode, signal: null }
 }
 
-function probe({ node = '/usr/bin/node', home = '/home/tester', rg = '' } = {}) {
-  return `login banner\n__DSH_WSL_PROBE_BEGIN__\nNODE=${node}\nHOME=${home}\nRG=${rg}\n__DSH_WSL_PROBE_END__\n`
+function probe({ node = '/usr/bin/node', home = '/home/tester', rg = '', path = '/usr/bin:/home/tester/.local/bin' } = {}) {
+  return `login banner\n__DSH_WSL_PROBE_BEGIN__\nNODE=${node}\nHOME=${home}\nRG=${rg}\nPATH=${path}\n__DSH_WSL_PROBE_END__\n`
 }
 
 function fakeRun(options = {}) {
@@ -98,14 +98,17 @@ function transportOptions(run, extra = {}) {
 }
 
 test('parses the UTF-8 marked probe despite login banners and trailing output', () => {
-  assert.deepEqual(parseProbeOutput(Buffer.from(probe())), { nodePath: '/usr/bin/node', home: '/home/tester' })
+  assert.deepEqual(parseProbeOutput(Buffer.from(probe())), {
+    nodePath: '/usr/bin/node', home: '/home/tester', loginPath: '/usr/bin:/home/tester/.local/bin',
+  })
   assert.deepEqual(parseProbeOutput(Buffer.from(probe({ rg: '/usr/bin/rg' }))), {
-    nodePath: '/usr/bin/node', home: '/home/tester', rgPath: '/usr/bin/rg',
+    nodePath: '/usr/bin/node', home: '/home/tester', loginPath: '/usr/bin:/home/tester/.local/bin', rgPath: '/usr/bin/rg',
   })
   assert.equal(parseProbeOutput(Buffer.from(probe({ node: '' }))).nodePath, '')
   assert.throws(() => parseProbeOutput(Buffer.from('no marker')), /did not return the expected Node\.js probe/u)
   assert.throws(() => parseProbeOutput(Buffer.from(probe({ node: 'relative/node' }))), /invalid NODE/u)
   assert.throws(() => parseProbeOutput(Buffer.from(probe({ home: '' }))), /invalid HOME/u)
+  assert.throws(() => parseProbeOutput(Buffer.from(probe({ path: '' }))), /invalid PATH/u)
 })
 
 test('opens stdio to DSH\'s unmodified daemon in WSL and reports stages', async () => {
@@ -122,6 +125,7 @@ test('opens stdio to DSH\'s unmodified daemon in WSL and reports stages', async 
   const daemonPath = `/home/tester/.dsh_desktop_wsl/exec-host/${digest}/daemon.js`
   assert.deepEqual(spawn.calls[0].args, [
     '-d', 'My Linux', '--cd', '/home/tester', '--exec',
+    '/usr/bin/env', 'PATH=/usr/bin:/home/tester/.local/bin',
     '/usr/bin/node', daemonPath, 'serve', '--stdio',
   ])
   const stageCall = run.calls.find(call => call.args.includes('--input-type=module'))

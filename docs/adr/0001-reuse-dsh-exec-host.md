@@ -26,6 +26,8 @@
 5. 首版要求 WSL 默认用户的登录 PATH 提供满足守护进程要求的 Linux 官方 Node.js。插件不部署第二套运行时或 ripgrep。
 6. 守护进程产物固定为与 DSH 同版本的 `@deepseek-ai/dsh-exec-host`，在 WSL 用户主目录的 `~/.dsh_desktop_wsl/exec-host/<sha256>/` 中按内容摘要放置；兼容预加载模块也位于同一目录树。插件在 WSL 中不写入该目录树之外的位置，不修改 DSH 安装或 WSL DSH profile。
 7. 安装时须先启用 DSH 随附的实验 bundle `@deepseek-ai/dsh-client-ui-exec-host`。它提供 `execHosts`、`execHostPolicy` 与 `execHostOption` 服务以及远端工作区界面；该 bundle 默认关闭且无 Plugins 卡片，需要在 Desktop profile 的 `dsh.profile.bundles` 中显式列出。本插件不重复定义这些服务。
+8. Windows 的标准 Agent 预设只提供本地专用的 `pwsh`，不能执行 WSL 命令。插件在自己的 bundle 中增加独立的 `WSL` 预设，用 DSH 自带、支持执行主机的 `dsh-tool-bash` 替换 `pwsh`，不修改标准预设。创建 WSL 工作区会话时需选择此预设；已存在的标准预设会话不会热切换。
+9. WSL 守护进程继承默认用户登录环境的 `PATH`，不仅继承基础 PATH，使 `~/bin`、`~/.local/bin`、nvm 等用户级命令可直接由远程 Bash 使用。每次命令仍是非交互的一击式 Bash，不加载 alias 或 shell 函数；首次使用前须在 WSL 安装兼容的 Node.js、bubblewrap 与 ripgrep。
 
 ## 实现中确认的兼容性事实
 
