@@ -1,6 +1,6 @@
 {
   "name": "dsh-desktop-wsl",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "private": true,
   "description": "Use WSL2 workspaces from DSH Desktop through its execution host interface.",
   "type": "module",
