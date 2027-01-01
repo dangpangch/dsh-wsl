@@ -1,0 +1,31 @@
+{
+  "name": "dsh-desktop-wsl",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Use WSL2 workspaces from DSH Desktop through its execution host interface.",
+  "type": "module",
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "cordis.patch.yml",
+    "docs",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": "^0.4.0-rc.2",
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:unit": "node --test test/unit",
+    "test:integration": "node --test test/integration"
+  },
+  "dependencies": {
+    "semver": "^7.7.4"
+  }
+}
